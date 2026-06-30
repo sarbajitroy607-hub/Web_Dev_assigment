@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Express.js User Management</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+min-height:100vh;
+padding:40px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+header{
+text-align:center;
+margin-bottom:40px;
+color:white;
+}
+
+header h1{
+font-size:42px;
+margin-bottom:10px;
+}
+
+header p{
+font-size:18px;
+opacity:.9;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:25px;
+}
+
+.card{
+background:white;
+border-radius:18px;
+padding:25px;
+box-shadow:0 15px 35px rgba(0,0,0,.2);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+.card h2{
+margin-bottom:20px;
+color:#0d6efd;
+}
+
+.input-group{
+margin-bottom:15px;
+}
+
+label{
+display:block;
+margin-bottom:6px;
+font-weight:600;
+}
+
+input{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:15px;
+}
+
+button{
+width:100%;
+padding:13px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+font-weight:bold;
+background:#0d6efd;
+color:white;
+transition:.3s;
+}
+
+button:hover{
+background:#0056d2;
+transform:scale(1.03);
+}
+
+.result{
+margin-top:20px;
+padding:15px;
+border-radius:10px;
+background:#f4f4f4;
+min-height:70px;
+white-space:pre-wrap;
+font-size:15px;
+overflow:auto;
+}
+
+footer{
+margin-top:50px;
+text-align:center;
+color:white;
+font-size:15px;
+}
+
+.icon{
+margin-right:8px;
+color:#0d6efd;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<h1><i class="fa-solid fa-server"></i> Express.js User Management</h1>
+
+<p>Frontend connected to your existing Express Backend</p>
+
+</header>
+
+<div class="grid">
+
+<!-- GET USER -->
+
+<div class="card">
+
+<h2><i class="fa-solid fa-user icon"></i>Get User By ID</h2>
+
+<div class="input-group">
+
+<label>User ID</label>
+
+<input
+type="number"
+id="userid"
+placeholder="Enter User ID">
+
+</div>
+
+<button onclick="getUser()">
+
+Get User
+
+</button>
+
+<div class="result" id="userResult">
+
+Result will appear here...
+
+</div>
+
+</div>
+
+<!-- SEARCH -->
+
+<div class="card">
+
+<h2><i class="fa-solid fa-magnifying-glass icon"></i>Search User</h2>
+
+<div class="input-group">
+
+<label>Name</label>
+
+<input
+type="text"
+id="searchName"
+placeholder="Enter Name">
+
+</div>
+
+<button onclick="searchUser()">
+
+Search
+
+</button>
+
+<div class="result" id="searchResult">
+
+Search result...
+
+</div>
+
+</div>
+
+<!-- ADD USER -->
+
+<div class="card">
+
+<h2><i class="fa-solid fa-user-plus icon"></i>Add User</h2>
+
+<div class="input-group">
+
+<label>User ID</label>
+
+<input
+type="number"
+id="newId">
+
+</div>
+
+<div class="input-group">
+
+<label>Name</label>
+
+<input
+type="text"
+id="newName">
+
+</div>
+
+<button onclick="addUser()">
+
+Add User
+
+</button>
+
+<div class="result" id="postResult">
+
+Response...
+
+</div>
+
+</div>
+
+</div>
+
+<footer>
+
+Made using HTML, CSS, JavaScript & Express.js
+
+</footer>
+
+</div>
+
+<script>
+
+const BASE_URL="http://localhost:3000";
+
+async function getUser(){
+
+const id=document.getElementById("userid").value;
+
+if(!id){
+
+alert("Enter User ID");
+
+return;
+
+}
+
+try{
+
+const response=await fetch(`${BASE_URL}/users/${id}`);
+
+const data=await response.json();
+
+document.getElementById("userResult").textContent=
+JSON.stringify(data,null,2);
+
+}
+
+catch(error){
+
+document.getElementById("userResult").textContent=error;
+
+}
+
+}
+
+async function searchUser(){
+
+const name=document.getElementById("searchName").value;
+
+if(!name){
+
+alert("Enter Name");
+
+return;
+
+}
+
+try{
+
+const response=await fetch(`${BASE_URL}/search?name=${name}`);
+
+const data=await response.json();
+
+document.getElementById("searchResult").textContent=
+JSON.stringify(data,null,2);
+
+}
+
+catch(error){
+
+document.getElementById("searchResult").textContent=error;
+
+}
+
+}
+
+async function addUser(){
+
+const id=document.getElementById("newId").value;
+
+const name=document.getElementById("newName").value;
+
+if(id===""||name===""){
+
+alert("Fill all fields");
+
+return;
+
+}
+
+try{
+
+const response=await fetch(`${BASE_URL}/users`,{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+id:Number(id),
+
+name:name
+
+})
+
+});
+
+const data=await response.json();
+
+document.getElementById("postResult").textContent=
+JSON.stringify(data,null,2);
+
+document.getElementById("newId").value="";
+document.getElementById("newName").value="";
+
+}
+
+catch(error){
+
+document.getElementById("postResult").textContent=error;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
